@@ -1,0 +1,14 @@
+.env
+private-notes/
+.superpowers/
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
