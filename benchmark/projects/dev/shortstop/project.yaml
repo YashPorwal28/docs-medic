@@ -1,0 +1,4 @@
+name: shortstop
+language: node
+blurb: Short links for a team, stored in a JSON file.
+goal: {command: "curl -s -o /dev/null -w '%{redirect_url}' http://localhost:4310/mdn", contains: "developer.mozilla.org"}

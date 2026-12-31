@@ -1,0 +1,4 @@
+name: tally
+language: python
+blurb: Command-line totals for bank and card CSV exports.
+goal: {command: "tally sum /workspace/tally/sample/march.csv --by month", contains: "117.40"}

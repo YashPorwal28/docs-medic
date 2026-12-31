@@ -1,0 +1,13 @@
+{
+  "name": "mdpress",
+  "version": "0.4.1",
+  "type": "module",
+  "bin": { "mdpress": "bin/mdpress.js" },
+  "scripts": {
+    "build": "node bin/mdpress.js build content dist",
+    "serve": "node bin/mdpress.js serve dist 4173"
+  },
+  "dependencies": {
+    "marked": "15.0.6"
+  }
+}

@@ -1,0 +1,4 @@
+name: pinboard
+language: python
+blurb: A small self-hosted bookmarks API on Flask and SQLite.
+goal: {command: "curl -sf http://localhost:5055/stats", contains: "\"count\":1,\"owner\":\"sam\""}

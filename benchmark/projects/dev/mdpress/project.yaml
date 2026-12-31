@@ -1,0 +1,4 @@
+name: mdpress
+language: node
+blurb: Turns a folder of Markdown files into a plain static site.
+goal: {command: "curl -sf http://localhost:4173/index.html", contains: "<a href=\"about.html\">About</a>"}
