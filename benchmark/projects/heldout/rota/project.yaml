@@ -1,0 +1,4 @@
+name: rota
+language: python
+blurb: Prints a weekly on-call schedule from a YAML team file.
+goal: {command: "cat /workspace/rota/rota.txt", contains: "2027-01-18  Chidi"}

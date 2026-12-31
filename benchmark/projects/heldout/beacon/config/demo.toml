@@ -1,0 +1,7 @@
+[[target]]
+name = "api"
+url = "http://127.0.0.1:8765/health"
+
+[[target]]
+name = "docs"
+url = "http://127.0.0.1:8765/docs"

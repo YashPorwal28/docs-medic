@@ -1,0 +1,4 @@
+name: quill
+language: node
+blurb: Receives signed webhooks and keeps them in SQLite.
+goal: {command: "curl -sf http://localhost:8787/events", contains: "\"source\":\"github\""}

@@ -1,0 +1,4 @@
+name: pantry
+language: node
+blurb: Tracks what is in the kitchen and subtracts what you cook.
+goal: {command: "cd /workspace/pantry && node packages/cli/bin.js list", contains: "rice  300g"}

@@ -1,0 +1,11 @@
+{
+  "name": "pantry",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build --workspace=@pantry/core",
+    "test": "node --test",
+    "pantry": "node packages/cli/bin.js"
+  }
+}

@@ -1,0 +1,4 @@
+name: beacon
+language: python
+blurb: Checks a list of URLs and writes a status table.
+goal: {command: "grep -c '| up ' /workspace/beacon/status.md", contains: "2"}

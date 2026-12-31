@@ -1,0 +1,4 @@
+# Replace with your own services.
+[[target]]
+name = "my-service"
+url = "http://localhost:9000/health"

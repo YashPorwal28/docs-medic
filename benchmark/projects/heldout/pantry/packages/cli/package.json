@@ -1,0 +1,7 @@
+{
+  "name": "@pantry/cli",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": { "pantry": "bin.js" },
+  "dependencies": { "@pantry/core": "1.0.0" }
+}

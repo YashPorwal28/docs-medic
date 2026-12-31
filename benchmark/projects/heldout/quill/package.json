@@ -1,0 +1,14 @@
+{
+  "name": "quill",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node --env-file=.env scripts/migrate.js",
+    "start": "node --env-file=.env server.js",
+    "send": "node --env-file=.env scripts/send-sample.js samples/push.json"
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  }
+}
