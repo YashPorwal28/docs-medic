@@ -10,22 +10,30 @@ Getting started
 You need Python 3.11 or later. There are only two dependencies, so installing
 them for your user is fine:
 
-    pip install -r requirements.txt
+```sh
+pip install -r requirements.txt
+```
 
 beacon reads its list of targets from the file named in `BEACON_CONFIG`, falling
 back to `beacon.toml`. The fallback is a placeholder for your own services. For a
 first run, point it at the demo list instead:
 
-    export BEACON_CONFIG=config/demo.toml
+```sh
+export BEACON_CONFIG=config/demo.toml
+```
 
 The demo list expects the bundled demo server on port 8765. Start it and leave it
 running:
 
-    python3 -m beacon.demo
+```sh
+python3 -m beacon.demo
+```
 
 Then, from a second terminal in the same directory, run a check:
 
-    python3 -m beacon check --out status.md
+```sh
+python3 -m beacon check --out status.md
+```
 
 You should see:
 
