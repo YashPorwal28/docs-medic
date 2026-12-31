@@ -1,0 +1,128 @@
+#!/usr/local/bin/python3 -I
+"""usage: medic-exec fg|bg SECONDS COMMAND
+
+Relays a step's output until the step ends. A plain `docker exec` waits until every
+process holding the output pipe has exited, so `server &` would hang the step.
+Writes "running" to stderr when a background step is left running.
+"""
+
+import ctypes
+import os
+import select
+import signal
+import subprocess
+import sys
+import time
+
+PR_SET_CHILD_SUBREAPER = 36
+
+
+def listening() -> set[str]:
+    sockets = set()
+    for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+        if os.path.exists(table):
+            with open(table) as rows:
+                next(rows)
+                sockets |= {f[1] for f in map(str.split, rows) if f[3] == "0A"}
+    return sockets
+
+
+def relay(source: int, wait: float) -> bool:
+    """Copy one chunk to stdout. False once there is nothing to read."""
+    if not select.select([source], [], [], wait)[0]:
+        return False
+    data = os.read(source, 65536)
+    if not data:  # every writer has closed the pipe; the step may still be running
+        time.sleep(wait)
+    view = memoryview(data)
+    while view:
+        view = view[os.write(1, view) :]
+    return bool(data)
+
+
+def descendants() -> list[int]:
+    children: dict[int, list[int]] = {}
+    for name in os.listdir("/proc"):
+        if name.isdigit():
+            try:
+                with open(f"/proc/{name}/stat") as stat:
+                    fields = stat.read().rsplit(")", 1)[1].split()
+            except OSError:
+                continue
+            if fields[0] != "Z":
+                children.setdefault(int(fields[1]), []).append(int(name))
+    found = list(children.get(os.getpid(), []))
+    for pid in found:
+        found += children.get(pid, [])
+    return found
+
+
+def stop_all(source: int) -> None:
+    """Also reaches processes that left the step's session with setsid."""
+    for sig, grace in ((signal.SIGTERM, 2.0), (signal.SIGKILL, 1.0)):
+        for pid in descendants():
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+        end = time.monotonic() + grace
+        while descendants() and time.monotonic() < end:
+            relay(source, 0.05)
+
+
+def discard_in_child(source: int) -> None:
+    """Keep reading for processes left behind, so their later writes do not fail."""
+    try:
+        if os.fork():
+            return
+    except OSError:  # the step used up the process limit
+        return
+    os.setsid()
+    null = os.open(os.devnull, os.O_RDWR)
+    for fd in (0, 1, 2):
+        os.dup2(null, fd)
+    while os.read(source, 65536):
+        pass
+    os._exit(0)
+
+
+def main() -> int:
+    mode, seconds, step = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+    # Orphans are reparented here rather than to init, so a timeout can find them.
+    ctypes.CDLL(None).prctl(PR_SET_CHILD_SUBREAPER, 1)
+    before = listening()
+    source, sink = os.pipe()
+    child = subprocess.Popen(
+        ["/usr/local/bin/medic-shell", mode, step],
+        stdin=subprocess.DEVNULL,
+        stdout=sink,
+        stderr=sink,
+        start_new_session=True,
+    )
+    os.close(sink)
+    deadline = time.monotonic() + seconds
+    running = False
+    while child.poll() is None:
+        relay(source, 0.05)
+        opened = mode == "bg" and bool(listening() - before)
+        if opened or time.monotonic() >= deadline:
+            if mode == "fg":
+                stop_all(source)
+                return 124
+            running = True
+            break
+
+    # Collect what is already buffered, without waiting on a chatty survivor.
+    end = time.monotonic() + 0.3
+    while time.monotonic() < end and relay(source, 0.1):
+        pass
+    discard_in_child(source)
+    if running:
+        os.write(2, b"running")
+        return 0
+    code = child.returncode
+    return code if code >= 0 else 128 - code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

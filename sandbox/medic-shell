@@ -1,0 +1,19 @@
+#!/bin/bash
+# usage: medic-shell fg|bg COMMAND
+# Runs one setup step. The working directory and exported variables carry over
+# between foreground steps; a background step reads them but does not save them.
+state=/home/medic/.medic
+if [ -f "$state/env" ]; then . "$state/env"; fi
+if [ -f "$state/cwd" ]; then cd -- "$(< "$state/cwd")"; fi
+
+# A trap, so that `exit` and `set -e` inside the step still save.
+if [ "$1" = fg ]; then
+  trap 'code=$?; set +e
+        export -p >| "$state/env.new" && mv -f "$state/env.new" "$state/env"
+        pwd >| "$state/cwd"
+        exit $code' EXIT
+fi
+
+step=$2
+set --
+eval "$step"

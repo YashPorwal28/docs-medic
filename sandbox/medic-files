@@ -1,0 +1,55 @@
+#!/usr/local/bin/python3 -I
+"""usage: medic-files read|list PROJECT_DIR PATH
+
+Exit 3 if the path is outside /workspace or the wrong kind, 4 if it does not exist.
+"""
+
+import json
+import os
+import stat
+import sys
+
+MAX_BYTES = 64 * 1024
+MAX_FILES = 500
+SKIP = {"node_modules", ".git", ".venv", "__pycache__"}
+REFUSED, MISSING = 3, 4
+
+
+def text(name: str) -> str:
+    return os.fsencode(name).decode("utf-8", "replace")
+
+
+def main() -> None:
+    op, project, path = sys.argv[1:]
+    real = os.path.realpath(os.path.join(project, path))
+    if real != "/workspace" and not real.startswith("/workspace/"):
+        sys.exit(REFUSED)
+    if not os.path.exists(real):
+        sys.exit(MISSING)
+
+    if op == "read":
+        # O_NONBLOCK: opening a FIFO would otherwise wait for a writer.
+        with os.fdopen(os.open(real, os.O_RDONLY | os.O_NONBLOCK), "rb") as handle:
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                sys.exit(REFUSED)
+            data = handle.read(MAX_BYTES + 1)
+        content = data[:MAX_BYTES].decode("utf-8", "replace")
+        json.dump({"path": path, "content": content, "truncated": len(data) > MAX_BYTES}, sys.stdout)
+        return
+
+    if not os.path.isdir(real):
+        sys.exit(REFUSED)
+    files: list[str] = []
+    for root, dirs, names in os.walk(real):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP)
+        files += [text(os.path.relpath(os.path.join(root, n), project)) for n in sorted(names)]
+        if len(files) >= MAX_FILES:
+            break
+    json.dump({"files": files[:MAX_FILES]}, sys.stdout)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except PermissionError:
+        sys.exit(REFUSED)
