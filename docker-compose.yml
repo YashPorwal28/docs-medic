@@ -1,0 +1,151 @@
+name: docs-medic
+
+x-hardened: &hardened
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medic
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: docs_medic
+    ports: ["127.0.0.1:5542:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [data, db-port]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medic -d docs_medic"]
+      interval: 2s
+      retries: 30
+
+  # Builds the image the runner starts sandboxes from, then exits.
+  sandbox-image:
+    build: ./sandbox
+    image: docs-medic-sandbox:local
+    command: ["true"]
+    network_mode: none
+
+  # The only service with the Docker socket. No published port, no internet.
+  runner:
+    <<: *hardened
+    build: ./runner
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN}
+      DOCS_MEDIC_INSTANCE: ${DOCS_MEDIC_INSTANCE:-docs-medic}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    networks: [control]
+    mem_limit: 192m
+    depends_on:
+      sandbox-image: {condition: service_completed_successfully}
+      egress: {condition: service_started}
+
+  egress:
+    <<: *hardened
+    build: ./egress
+    labels:
+      docs-medic.egress: ${DOCS_MEDIC_INSTANCE:-docs-medic}
+    networks: [outbound]
+    mem_limit: 64m
+
+  tools:
+    <<: *hardened
+    build: {context: ., dockerfile: backend/Dockerfile}
+    image: docs-medic-backend:local
+    command: ["python", "-m", "docs_medic.tools_server"]
+    environment:
+      DATABASE_URL: postgresql://medic:${POSTGRES_PASSWORD}@postgres:5432/docs_medic
+      RUNNER_URL: http://runner:8300
+      RUNNER_TOKEN: ${RUNNER_TOKEN}
+      TOOLS_TOKEN: ${TOOLS_TOKEN}
+    networks: [control, mcp, data]
+    mem_limit: 256m
+    depends_on:
+      postgres: {condition: service_healthy}
+      runner: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8200/healthz', timeout=2)"]
+      interval: 3s
+      retries: 40
+
+  api:
+    <<: *hardened
+    image: docs-medic-backend:local
+    pull_policy: never
+    environment: &api-env
+      DATABASE_URL: postgresql://medic:${POSTGRES_PASSWORD}@postgres:5432/docs_medic
+      TOOLS_URL: http://tools:8200/mcp
+      TOOLS_TOKEN: ${TOOLS_TOKEN}
+      APP_TOKEN: ${APP_TOKEN}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LLM_CHEAP_MODEL: ${LLM_CHEAP_MODEL:-}
+      LLM_STRONG_MODEL: ${LLM_STRONG_MODEL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      MAX_COST_USD: ${MAX_COST_USD:-0.5}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-docs-medic}
+    ports: ["127.0.0.1:8102:8102"]
+    volumes: ["./benchmark/results:/app/benchmark/results:ro"]
+    networks: [front, mcp, data]
+    mem_limit: 512m
+    depends_on:
+      postgres: {condition: service_healthy}
+      tools: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8102/healthz', timeout=2)"]
+      interval: 3s
+      retries: 40
+
+  web:
+    <<: *hardened
+    build: ./web
+    environment:
+      API_URL: http://api:8102
+      APP_TOKEN: ${APP_TOKEN}
+    ports: ["127.0.0.1:3102:3102"]
+    networks: [front]
+    mem_limit: 256m
+    depends_on:
+      api: {condition: service_healthy}
+
+  # docker compose up --build -d --wait api
+  # docker compose run --rm eval run --system baseline --split dev
+  # The eval refuses to run if this image's code differs from backend/src.
+  eval:
+    image: docs-medic-backend:local
+    pull_policy: never
+    profiles: [eval]
+    entrypoint: ["python", "-m", "docs_medic.evals"]
+    user: ${EVAL_UID:-10001}
+    environment:
+      <<: *api-env
+      GIT_COMMIT: ${GIT_COMMIT:-}
+    # The checkout, for the held-out split and to hash the sources a result came from.
+    volumes:
+      - ./benchmark:/app/benchmark
+      - ./backend/src:/app/backend/src:ro
+      - ./runner/src:/app/runner/src:ro
+      - ./sandbox:/app/sandbox:ro
+      - ./egress:/app/egress:ro
+    networks: [front, mcp, data]
+    mem_limit: 512m
+    depends_on:
+      tools: {condition: service_healthy}
+
+networks:
+  front:
+  db-port:  # a published port needs a network that is not internal
+  outbound:
+  data: {internal: true}
+  mcp: {internal: true}
+  control: {internal: true}
+
+volumes:
+  pgdata:

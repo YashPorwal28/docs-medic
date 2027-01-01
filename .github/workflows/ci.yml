@@ -1,0 +1,71 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: backend}}
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: {POSTGRES_PASSWORD: test, POSTGRES_DB: docsmedic}
+        ports: ["5543:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+
+  # The escape tests start real sandboxes, so they need the runner's Docker.
+  sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: docker version --format 'Docker {{.Server.Version}}, API {{.Server.APIVersion}}'
+      - run: docker build -t docs-medic-sandbox:local sandbox
+      - run: uv sync --frozen && uv run ruff check . && uv run mypy && uv run pytest -q
+        working-directory: runner
+      - run: uv run --no-project --python 3.12 --with pytest pytest -q .
+        working-directory: egress
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: web}}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: npm, cache-dependency-path: web/package-lock.json}
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test
+      - run: npm run build
+
+  # Runs the dev split against the real stack without a model key and compares with gate.toml.
+  eval-gate:
+    needs: [backend, sandbox]
+    runs-on: ubuntu-latest
+    env: {GIT_COMMIT: "${{ github.sha }}", EVAL_UID: "0"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --no-project --with pyyaml python benchmark/check_cases.py
+      - run: cp .env.example .env
+      # Builds every image from this checkout; the eval records their sources in its result.
+      - run: docker compose up --build -d --wait api
+      - run: docker compose run --rm eval run --system baseline --split dev
+      - run: docker compose run --rm eval gate --result benchmark/results/dev-baseline.json
+      - run: docker compose run --rm eval run --system agent --split dev
+      - run: docker compose run --rm eval gate --result benchmark/results/dev-agent-scripted.json
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down -v

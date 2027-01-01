@@ -1,0 +1,13 @@
+# Used by backend/Dockerfile, the only build with the repository root as context.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/src
+!benchmark
+# Held-out ground truth stays out of the image; run held-out evals from a checkout.
+benchmark/cases/heldout
+benchmark/projects/heldout
+**/__pycache__
+**/node_modules
+**/.venv
+**/.env

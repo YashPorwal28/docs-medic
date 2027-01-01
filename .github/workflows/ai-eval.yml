@@ -1,0 +1,39 @@
+# Costs money. Runs only when started by hand, with the OPENAI_API_KEY repository secret.
+name: AI eval
+on:
+  workflow_dispatch:
+    inputs:
+      system: {description: What to measure, type: choice, options: [agent, single_prompt], default: agent}
+      split: {description: Which cases, type: choice, options: [dev, heldout], default: dev}
+      max_cost_usd: {description: Stop before spending more than this (USD), type: string, default: "0.50"}
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GIT_COMMIT: ${{ github.sha }}
+      EVAL_UID: "0"
+      SYSTEM: ${{ inputs.system }}
+      SPLIT: ${{ inputs.split }}
+      MAX_COST_USD_TOTAL: ${{ inputs.max_cost_usd }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the key is set
+        env: {OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}"}
+        run: test -n "$OPENAI_API_KEY" || { echo "::error::Add OPENAI_API_KEY under Settings, Secrets and variables, Actions."; exit 1; }
+      - run: cp .env.example .env
+      - run: docker compose up --build -d --wait api
+      - name: Run the eval
+        env: {OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}"}
+        run: docker compose run --rm eval run --system "$SYSTEM" --split "$SPLIT" --max-cost-usd "$MAX_COST_USD_TOTAL"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.split }}-${{ inputs.system }}
+          path: benchmark/results/
+      - if: always()
+        run: docker compose down -v
