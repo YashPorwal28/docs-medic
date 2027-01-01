@@ -5,7 +5,7 @@ on:
     inputs:
       system: {description: What to measure, type: choice, options: [agent, single_prompt], default: agent}
       split: {description: Which cases, type: choice, options: [dev, heldout], default: dev}
-      max_cost_usd: {description: Stop before spending more than this (USD), type: string, default: "0.50"}
+      max_cost_usd: {description: "Spending limit in USD. Needs 0.50 to spare to start each case", type: string, default: "1.00"}
 
 permissions:
   contents: read
