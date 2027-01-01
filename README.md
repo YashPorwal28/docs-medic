@@ -46,7 +46,22 @@ flowchart LR
 
 The benchmark has 48 cases built from 8 small projects written for it, half in Python and half in Node. 16 guides are healthy; the others have a planted fault. The dev split was used while building. The held-out split uses four other projects and is not used for tuning.
 
-Measured on 2026-12-31 from an uncommitted working tree. Each result file in [benchmark/results](benchmark/results) records a hash of the sources it came from.
+| Held-out, 24 cases | No model | Single prompt | Full agent |
+| --- | --- | --- | --- |
+| Faults detected | 13/16 | 16/16 | 16/16 |
+| Faults that exit 0 detected | 0/3 | 3/3 | 3/3 |
+| Step to change named | 11/16 | 11/16 | 15/16 |
+| Category named | n/a | 12/16 | 13/16 |
+| Repairs that pass a full rerun | n/a | 8/12 | 12/12 |
+| False alarms on healthy guides | 0/8 | 4/8 | 0/8 |
+| Median time per case | 4.2 s | 9.3 s | 24.8 s |
+| Model cost, all cases | 0 | $0.064 | $0.028 |
+
+Measured on 2027-01-01 with `gpt-6-luna` and `gpt-6.1-terra`, one run each. The agent named the wrong step once and the wrong category three times, twice calling an environment problem a docs bug. With 24 small cases and planted faults, a difference of one or two cases means little. The agent also compares each step's output with what the guide shows, in code, so its gain over the baseline on faults that exit 0 does not come from the model alone.
+
+On the dev split the agent named the step in 16/16 and repaired 12/12; the single prompt managed 10/16 and 7/12. Those cases were used for tuning.
+
+The no-model runs are from 2026-12-31. Each result file in [benchmark/results](benchmark/results) records a hash of the sources it came from.
 
 | Baseline, no model | dev (24 cases) | held-out (24 cases) |
 | --- | --- | --- |
@@ -64,12 +79,12 @@ docker compose run --rm eval run --system baseline --split heldout
 
 The baseline runs the guide's commands and reports the first one that fails. It misses the guides where every command succeeds and the result is wrong, and it blames the step that failed, which is often not the step that needs changing. It does not name a category or propose a fix.
 
-| With a model | held-out | Command (needs `OPENAI_API_KEY` in `.env`) |
-| --- | --- | --- |
-| Single prompt | not yet run | `docker compose run --rm eval run --system single_prompt --split heldout --max-cost-usd 5` |
-| Full agent | not yet run | `docker compose run --rm eval run --system agent --split heldout --max-cost-usd 5` |
+The runs with a model need `OPENAI_API_KEY` in `.env`. The cap covers the whole run, and a case starts only if $0.50 of it is left:
 
-So there is no evidence yet that the agent beats the baseline. The agent also compares each step's output with what the guide shows, in code; some of any gain on faults that exit 0 will come from that and not from the model.
+```sh
+docker compose run --rm eval run --system single_prompt --split heldout --max-cost-usd 1
+docker compose run --rm eval run --system agent --split heldout --max-cost-usd 1
+```
 
 `docker compose run --rm eval estimate --system agent --split heldout` prints what a run should cost. `eval gate` compares a result with the thresholds in `benchmark/gate.toml`, which come from the dev split, and fails in CI on a regression. [benchmark/README.md](benchmark/README.md) explains the cases and the grading.
 
