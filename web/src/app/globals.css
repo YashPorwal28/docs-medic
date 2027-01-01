@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --paper: #f4f6f5;
+  --sunken: #e8edeb;
+  --ink: #10211b;
+  --muted: #4d5e57;
+  --faint: #98a8a1;
+  --rule: #c9d3ce;
+  --grid: #d8e0dc;
+  --grid-fine: #e9eeec;
+  --alarm: #b93815;
+  --verified: #11603e;
+  --added: #dde7f6;
+  --removed: #e6e9e8;
+  --term: #0c1512;
+  --term-ink: #d9e4de;
+  --term-muted: #8fa69b;
+  --term-rule: #24332d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111815;
+    --sunken: #1b2521;
+    --ink: #dce6e1;
+    --muted: #9db0a7;
+    --faint: #5b6e65;
+    --rule: #2c3934;
+    --grid: #222e29;
+    --grid-fine: #18211d;
+    --alarm: #ff7452;
+    --verified: #5fca94;
+    --added: #1c2c47;
+    --removed: #222826;
+    --term: #070c0a;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-alarm: var(--alarm);
+  --color-verified: var(--verified);
+  --color-added: var(--added);
+  --color-removed: var(--removed);
+  --color-term-muted: var(--term-muted);
+  --color-term-rule: var(--term-rule);
+  --color-term-alarm: #ff7452;
+  --font-sans: var(--font-grotesque), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  th {
+    font-weight: 600;
+    overflow-wrap: normal;
+  }
+}
+
+@layer components {
+  .field {
+    border: 1px solid var(--muted);
+    border-radius: 2px;
+    background: var(--paper);
+    padding: 0.5rem 0.75rem;
+    min-width: 0;
+  }
+
+  .field::placeholder {
+    color: var(--muted);
+  }
+
+  .button,
+  .button-primary {
+    display: inline-block;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .button:hover:not(:disabled) {
+    background: var(--sunken);
+  }
+
+  .button-primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .button:disabled,
+  .button-primary:disabled {
+    opacity: 0.5;
+  }
+
+  /* Chart recorder paper: a fine grid with a heavier line every fifth square. */
+  .chart-paper {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(var(--grid-fine) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+    background-size:
+      40px 40px,
+      40px 40px,
+      8px 8px,
+      8px 8px;
+  }
+
+  .terminal {
+    background: var(--term);
+    color: var(--term-ink);
+  }
+
+  .terminal :focus-visible {
+    outline-color: var(--term-ink);
+  }
+
+  .trace-running {
+    animation: pen 0.7s linear infinite;
+  }
+
+  .pen-head {
+    animation: blink 1s steps(2, start) infinite;
+  }
+}
+
+@keyframes pen {
+  to {
+    stroke-dashoffset: -7;
+  }
+}
+
+@keyframes blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-running,
+  .pen-head {
+    animation: none;
+  }
+}

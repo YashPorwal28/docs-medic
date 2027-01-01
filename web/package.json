@@ -1,0 +1,32 @@
+{
+  "name": "docs-medic-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3102 -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -p 3102 -H 127.0.0.1",
+    "mock": "node dev/mock-api.mjs",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0",
+    "vitest": "^5.1.2"
+  }
+}
