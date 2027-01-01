@@ -1,0 +1,9 @@
+seccomp.json is Docker's default seccomp profile from github.com/moby/profiles,
+tag seccomp/v0.3.0, file seccomp/default.json. Apache License 2.0 (seccomp.LICENSE).
+
+One change: "socketcall" is removed from the allow list. On 32-bit x86 it creates
+sockets with the arguments behind a pointer, which would get around the list of
+allowed socket families (AF_ALG is not on it).
+
+Docker Engine 29.2 ships seccomp/v0.1.0. v0.3.0 differs from it only in refusing
+more socket families and in naming one more architecture.
