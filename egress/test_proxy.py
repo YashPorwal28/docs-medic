@@ -70,7 +70,11 @@ def connect(target: str) -> bytes:
 
 
 async def status(reader: asyncio.StreamReader) -> str:
-    return (await reader.read(200)).split(b"\r\n")[0].decode()
+    """The reply's first line, or "" if the proxy just dropped the connection."""
+    try:
+        return (await reader.read(200)).split(b"\r\n")[0].decode()
+    except ConnectionError:
+        return ""
 
 
 def tunnelled(upstream, sent: bytes, step: int | None = None) -> bytes:
@@ -163,6 +167,77 @@ def test_refuses_when_any_answer_is_not_public(upstream, addresses):
 
     assert "403" in asyncio.run(run(client))
     assert dialled == []
+
+
+def with_extension(hello: bytes, kind: int) -> bytes:
+    """Append an empty extension, fixing the three lengths that cover it."""
+    message = bytearray(hello[5:])
+    offset = 4 + 2 + 32
+    for length_size in (1, 2, 1):  # session id, cipher suites, compression methods
+        length = int.from_bytes(message[offset : offset + length_size])
+        offset += length_size + length
+    message[offset : offset + 2] = (int.from_bytes(message[offset : offset + 2]) + 4).to_bytes(2)
+    message += kind.to_bytes(2) + (0).to_bytes(2)
+    message[1:4] = (len(message) - 4).to_bytes(3)
+    return hello[:3] + len(message).to_bytes(2) + message
+
+
+def test_refuses_encrypted_client_hello(upstream):
+    hello = client_hello("pypi.org")
+    assert tunnelled(upstream, with_extension(hello, 0x1234)) == with_extension(hello, 0x1234)
+    assert tunnelled(upstream, with_extension(hello, 0xFE0D)) == b""
+
+
+def test_one_client_cannot_take_every_slot(upstream, monkeypatch):
+    monkeypatch.setattr(proxy, "MAX_PER_CLIENT", 2, raising=False)
+    run, _, _ = upstream
+
+    async def client(reader, writer):
+        address = writer.get_extra_info("peername")
+        held = [writer]
+        try:
+            replies = []
+            for _ in range(3):
+                reader_n, writer_n = (reader, writer)
+                if replies:
+                    reader_n, writer_n = await asyncio.open_connection(*address)
+                    held.append(writer_n)
+                writer_n.write(connect("pypi.org:443"))
+                replies.append(await status(reader_n))
+            held.pop().close()
+            held.pop().close()
+            await asyncio.sleep(0.05)
+            again_reader, again = await asyncio.open_connection(*address)
+            held.append(again)
+            again.write(connect("pypi.org:443"))
+            replies.append(await status(again_reader))
+            return replies
+        finally:
+            for other in held:
+                other.close()
+
+    first, second, third, after_closing = asyncio.run(run(client))
+    assert "200" in first and "200" in second and "200" in after_closing
+    assert third == ""
+
+
+def test_idle_tunnel_is_closed_but_a_busy_one_is_not(upstream, monkeypatch):
+    monkeypatch.setattr(proxy, "IDLE_SECONDS", 0.3, raising=False)
+    run, _, _ = upstream
+
+    async def client(reader, writer):
+        writer.write(connect("pypi.org:443"))
+        await reader.readuntil(b"\r\n\r\n")
+        hello = client_hello("pypi.org")
+        writer.write(hello)
+        await reader.readexactly(len(hello))
+        for _ in range(6):  # longer in total than the idle limit
+            await asyncio.sleep(0.1)
+            writer.write(b"ping")
+            assert await reader.readexactly(4) == b"ping"
+        return await asyncio.wait_for(reader.read(), 3)
+
+    assert asyncio.run(run(client)) == b""
 
 
 def test_byte_cap_cuts_the_tunnel(upstream, monkeypatch):

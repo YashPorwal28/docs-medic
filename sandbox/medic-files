@@ -8,15 +8,24 @@ import json
 import os
 import stat
 import sys
+from collections.abc import Iterator
 
 MAX_BYTES = 64 * 1024
 MAX_FILES = 500
+MAX_NAMES_BYTES = 384 * 1024  # as JSON; the runner refuses a larger reply
 SKIP = {"node_modules", ".git", ".venv", "__pycache__"}
 REFUSED, MISSING = 3, 4
 
 
 def text(name: str) -> str:
     return os.fsencode(name).decode("utf-8", "replace")
+
+
+def walk(top: str, project: str) -> Iterator[str]:
+    for root, dirs, names in os.walk(top):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP)
+        for name in sorted(names):
+            yield text(os.path.relpath(os.path.join(root, name), project))
 
 
 def main() -> None:
@@ -40,12 +49,13 @@ def main() -> None:
     if not os.path.isdir(real):
         sys.exit(REFUSED)
     files: list[str] = []
-    for root, dirs, names in os.walk(real):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP)
-        files += [text(os.path.relpath(os.path.join(root, n), project)) for n in sorted(names)]
-        if len(files) >= MAX_FILES:
+    size = 0
+    for name in walk(real, project):
+        size += len(json.dumps(name)) + 2
+        if len(files) == MAX_FILES or size > MAX_NAMES_BYTES:
             break
-    json.dump({"files": files[:MAX_FILES]}, sys.stdout)
+        files.append(name)
+    json.dump({"files": files}, sys.stdout)
 
 
 if __name__ == "__main__":

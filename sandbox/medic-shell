@@ -9,11 +9,11 @@ if [ -f "$state/cwd" ]; then cd -- "$(< "$state/cwd")"; fi
 # A trap, so that `exit` and `set -e` inside the step still save.
 if [ "$1" = fg ]; then
   trap 'code=$?; set +e
-        export -p >| "$state/env.new" && mv -f "$state/env.new" "$state/env"
-        pwd >| "$state/cwd"
+        export -p >| "$state/env.new" && /bin/mv -f "$state/env.new" "$state/env"
+        pwd >| "$state/cwd.new" && /bin/mv -f "$state/cwd.new" "$state/cwd"
         exit $code' EXIT
 fi
 
 step=$2
 set --
-eval "$step"
+eval -- "$step"

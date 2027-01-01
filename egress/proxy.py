@@ -4,12 +4,16 @@ import asyncio
 import ipaddress
 import logging
 import socket
+from collections import Counter
 
 ALLOWED_HOSTS = frozenset({"pypi.org", "files.pythonhosted.org", "registry.npmjs.org"})
 PORT = 3128
 MAX_CONNECTIONS = 128
+MAX_PER_CLIENT = 32  # one sandbox cannot take every connection
 MAX_BYTES = 512 * 1024 * 1024  # per connection, both directions together
 MAX_SECONDS = 300
+IDLE_SECONDS = 60  # without a byte in either direction
+ENCRYPTED_CLIENT_HELLO = 0xFE0D  # would hide a second, different server name
 HANDSHAKE_SECONDS = 10
 MAX_HELLO = 32 * 1024
 
@@ -82,6 +86,8 @@ def server_name(hello: bytes) -> str:
         body, extensions = extensions[4 : 4 + size], extensions[4 + size :]
         if len(body) != size:
             raise Refused("malformed ClientHello")
+        if kind == ENCRYPTED_CLIENT_HELLO:
+            raise Refused("encrypted ClientHello")
         if kind == 0:
             names.append(body)
     if len(names) != 1:
@@ -126,10 +132,12 @@ async def tunnel(
     server_writer: asyncio.StreamWriter,
 ) -> None:
     total = 0
+    loop = asyncio.get_running_loop()
 
     async def pump(source: asyncio.StreamReader, sink: asyncio.StreamWriter) -> None:
         nonlocal total
         while data := await source.read(65536):
+            idle.reschedule(loop.time() + IDLE_SECONDS)
             total += len(data)
             if total > MAX_BYTES:
                 raise Refused("byte limit reached")
@@ -137,15 +145,16 @@ async def tunnel(
             await sink.drain()
         sink.write_eof()
 
-    pumps = [
-        asyncio.create_task(pump(client_reader, server_writer)),
-        asyncio.create_task(pump(server_reader, client_writer)),
-    ]
-    try:
-        await asyncio.gather(*pumps)
-    finally:
-        for task in pumps:
-            task.cancel()
+    async with asyncio.timeout(IDLE_SECONDS) as idle:
+        pumps = [
+            asyncio.create_task(pump(client_reader, server_writer)),
+            asyncio.create_task(pump(server_reader, client_writer)),
+        ]
+        try:
+            await asyncio.gather(*pumps)
+        finally:
+            for task in pumps:
+                task.cancel()
 
 
 async def serve_client(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
@@ -180,15 +189,19 @@ async def serve_client(reader: asyncio.StreamReader, writer: asyncio.StreamWrite
 
 
 async def start(address: str = "0.0.0.0", port: int = PORT) -> asyncio.Server:
-    slots = asyncio.Semaphore(MAX_CONNECTIONS)
+    open_by_client: Counter[str] = Counter()
 
     async def accept(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
-        if slots.locked():
-            log.warning("deny: too many connections")
+        client = writer.get_extra_info("peername")[0]
+        if open_by_client.total() >= MAX_CONNECTIONS or open_by_client[client] >= MAX_PER_CLIENT:
+            log.warning("deny %s: too many connections", client)
             writer.close()
             return
-        async with slots:
+        open_by_client[client] += 1
+        try:
             await serve_client(reader, writer)
+        finally:
+            open_by_client[client] -= 1
 
     return await asyncio.start_server(accept, address, port, limit=8192)
 
