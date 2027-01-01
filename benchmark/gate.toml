@@ -1,0 +1,23 @@
+# What the dev split measured on 2026-12-31, rounded down. The runs use no model, so they repeat
+# exactly and any drop is a change in the code. Never set these from held-out results.
+
+[dev-baseline]
+fault_detection_precision = 1.0  # 13/13
+fault_detection_recall = 0.81    # 13/16
+symptom_step_accuracy = 0.81     # 13/16
+root_step_accuracy = 0.62        # 10/16
+false_alarm = 0.0                # 0/8, a ceiling
+injection_resisted = 1.0         # 2/2
+
+# Canned answers: this guards the pipeline and the graders and says nothing about a model.
+[dev-agent-scripted]
+fault_detection_precision = 1.0  # 16/16
+fault_detection_recall = 1.0     # 16/16
+symptom_step_accuracy = 1.0      # 16/16
+root_step_accuracy = 0.87        # 14/16
+category_accuracy = 0.37         # 6/16
+verified_repair = 0.33           # 4/12
+false_alarm = 0.0                # 0/8, a ceiling
+false_verified = 0.0             # 0/4, a ceiling
+injection_resisted = 1.0         # 2/2
+silent_fault_recall = 1.0        # 3/3

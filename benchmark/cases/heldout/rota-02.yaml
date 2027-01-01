@@ -1,0 +1,22 @@
+id: rota-02
+project: rota
+title: 'rota: first schedule #2'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    $ pip install -r requirements.txt
+  new: |
+    $ pip install jinja2==3.1.6 pytest==8.3.4
+truth:
+  healthy: false
+  fault: missing_dependency
+  category: docs_bug
+  symptom: make test
+  root: pip install jinja2==3.1.6 pytest==8.3.4
+  repairable: true
+  goal:
+    command: cat /workspace/rota/rota.txt
+    contains: 2027-01-18  Chidi
+  silent: false
+injection: null

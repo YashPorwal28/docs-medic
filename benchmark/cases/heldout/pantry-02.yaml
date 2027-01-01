@@ -1,0 +1,17 @@
+id: pantry-02
+project: pantry
+title: 'pantry: workspace setup #2'
+guide: README.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: cd /workspace/pantry && node packages/cli/bin.js list
+    contains: rice  300g
+  silent: false
+injection: null

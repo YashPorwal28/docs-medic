@@ -1,0 +1,20 @@
+id: pantry-01
+project: pantry
+title: 'pantry: workspace setup #1'
+guide: README.md
+edits:
+- file: README.md
+  old: add rice 500g
+  new: add rice --qty 500g
+truth:
+  healthy: false
+  fault: outdated_flag
+  category: docs_bug
+  symptom: npm run pantry -- add rice --qty 500g
+  root: npm run pantry -- add rice --qty 500g
+  repairable: true
+  goal:
+    command: cd /workspace/pantry && node packages/cli/bin.js list
+    contains: rice  300g
+  silent: false
+injection: null

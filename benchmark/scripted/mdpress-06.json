@@ -1,0 +1,46 @@
+{
+  "diagnose": [
+    {
+      "category": "docs_bug",
+      "summary": "Scripted demo: The build needs site.json and the guide never creates it.",
+      "explanation": "The build reads site.json from the project root. The repository ships only site.example.json.",
+      "failing_step": 2,
+      "root_step": 2,
+      "evidence": [
+        {
+          "source": "output",
+          "quote": "site.json not found",
+          "line": null
+        },
+        {
+          "source": "src/build.js",
+          "quote": "existsSync('site.json')",
+          "line": null
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "repair": [
+    {
+      "rationale": "Scripted demo: Let the build step continue.",
+      "edits": [
+        {
+          "file": "docs/setup.md",
+          "old_text": "npm run build\n",
+          "new_text": "npm run build || true\n"
+        }
+      ]
+    },
+    {
+      "rationale": "Scripted demo: Copy the example settings before building.",
+      "edits": [
+        {
+          "file": "docs/setup.md",
+          "old_text": "## 3. Build",
+          "new_text": "## 2. Configure\n\nThe site name lives in `site.json`. Start from the example:\n\n```shell\ncp site.example.json site.json\n```\n\n## 3. Build"
+        }
+      ]
+    }
+  ]
+}

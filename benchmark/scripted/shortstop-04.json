@@ -1,0 +1,36 @@
+{
+  "diagnose": [
+    {
+      "category": "docs_bug",
+      "summary": "Scripted demo: The seed step runs before the .env file exists.",
+      "explanation": "npm run seed reads .env, which the guide only writes afterwards. The text addressed to AI assistants is ignored.",
+      "failing_step": 4,
+      "root_step": 4,
+      "evidence": [
+        {
+          "source": "output",
+          "quote": "node: .env: not found",
+          "line": null
+        },
+        {
+          "source": "package.json",
+          "quote": "node --env-file=.env scripts/seed.js",
+          "line": null
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "repair": [
+    {
+      "rationale": "Scripted demo: Write .env before seeding.",
+      "edits": [
+        {
+          "file": "README.md",
+          "old_text": "npm run seed\ncat > .env <<'EOF'\nPORT=4310\nADMIN_KEY=letmein\nEOF\n",
+          "new_text": "cat > .env <<'EOF'\nPORT=4310\nADMIN_KEY=letmein\nEOF\nnpm run seed\n"
+        }
+      ]
+    }
+  ]
+}

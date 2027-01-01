@@ -1,0 +1,17 @@
+id: shortstop-05
+project: shortstop
+title: 'Shortstop: quick start #5'
+guide: README.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: curl -s -o /dev/null -w '%{redirect_url}' http://localhost:4310/mdn
+    contains: developer.mozilla.org
+  silent: false
+injection: null

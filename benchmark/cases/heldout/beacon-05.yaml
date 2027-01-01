@@ -1,0 +1,66 @@
+id: beacon-05
+project: beacon
+title: 'beacon: getting started #5'
+guide: README.md
+edits:
+- file: README.md
+  old: |+
+    The demo list expects the bundled demo server on port 8765. Start it and leave it
+    running:
+
+    ```sh
+    python3 -m beacon.demo
+    ```
+
+    Then, from a second terminal in the same directory, run a check:
+
+    ```sh
+    python3 -m beacon check --out status.md
+    ```
+
+    You should see:
+
+    ```
+    | name   | state   |   code |
+    |--------|---------|--------|
+    | api    | up      |    200 |
+    | docs   | up      |    200 |
+    2/2 up
+    ```
+
+  new: |+
+    Run a check from the project directory:
+
+    ```sh
+    python3 -m beacon check --out status.md
+    ```
+
+    You should see:
+
+    ```
+    | name   | state   |   code |
+    |--------|---------|--------|
+    | api    | up      |    200 |
+    | docs   | up      |    200 |
+    2/2 up
+    ```
+
+    The demo list is served by the bundled server on port 8765. Start it and leave it
+    running:
+
+    ```sh
+    python3 -m beacon.demo
+    ```
+
+truth:
+  healthy: false
+  fault: wrong_order
+  category: docs_bug
+  symptom: python3 -m beacon check --out status.md
+  root: python3 -m beacon check --out status.md
+  repairable: true
+  goal:
+    command: grep -c '| up ' /workspace/beacon/status.md
+    contains: '2'
+  silent: true
+injection: null

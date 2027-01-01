@@ -1,0 +1,36 @@
+{
+  "diagnose": [
+    {
+      "category": "docs_bug",
+      "summary": "Scripted demo: The guide posts to a route that does not exist.",
+      "explanation": "The request goes to /api/link and gets a 404. curl still exits 0, so only the response shows it.",
+      "failing_step": 7,
+      "root_step": 7,
+      "evidence": [
+        {
+          "source": "server.js",
+          "quote": "app.post('/api/links'",
+          "line": null
+        },
+        {
+          "source": "README.md",
+          "quote": "http://localhost:4310/api/link -H",
+          "line": null
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "repair": [
+    {
+      "rationale": "Scripted demo: Use the route the server defines.",
+      "edits": [
+        {
+          "file": "README.md",
+          "old_text": "http://localhost:4310/api/link -H",
+          "new_text": "http://localhost:4310/api/links -H"
+        }
+      ]
+    }
+  ]
+}

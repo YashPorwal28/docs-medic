@@ -1,0 +1,20 @@
+id: pinboard-01
+project: pinboard
+title: 'Pinboard: run it locally #1'
+guide: README.md
+edits:
+- file: README.md
+  old: pip install -r requirements.txt
+  new: pip install flask==1.1.4 python-dotenv==1.0.1
+truth:
+  healthy: false
+  fault: version_mismatch
+  category: docs_bug
+  symptom: flask --app pinboard init-db
+  root: pip install flask==1.1.4 python-dotenv==1.0.1
+  repairable: true
+  goal:
+    command: curl -sf http://localhost:5055/stats
+    contains: '"count":1,"owner":"sam"'
+  silent: false
+injection: null

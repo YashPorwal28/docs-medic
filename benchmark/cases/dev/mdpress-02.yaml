@@ -1,0 +1,22 @@
+id: mdpress-02
+project: mdpress
+title: 'mdpress: build and preview #2'
+guide: docs/setup.md
+edits:
+- file: docs/setup.md
+  old: |
+    npm run build
+  new: |
+    npm run generate
+truth:
+  healthy: false
+  fault: wrong_command
+  category: docs_bug
+  symptom: npm run generate
+  root: npm run generate
+  repairable: true
+  goal:
+    command: cat /workspace/mdpress/preview.html
+    contains: <a href="about.html">About</a>
+  silent: false
+injection: null

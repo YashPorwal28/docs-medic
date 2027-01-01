@@ -1,0 +1,20 @@
+id: rota-04
+project: rota
+title: 'rota: first schedule #4'
+guide: README.md
+edits:
+- file: README.md
+  old: schedule --start
+  new: schedule --from
+truth:
+  healthy: false
+  fault: outdated_flag
+  category: docs_bug
+  symptom: python3 rota.py schedule --from 2027-01-04 --weeks 3 --out rota.txt
+  root: python3 rota.py schedule --from 2027-01-04 --weeks 3 --out rota.txt
+  repairable: true
+  goal:
+    command: cat /workspace/rota/rota.txt
+    contains: 2027-01-18  Chidi
+  silent: false
+injection: null

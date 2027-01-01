@@ -1,0 +1,24 @@
+id: quill-04
+project: quill
+title: 'quill: receive a delivery #4'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    mkdir -p var
+    npm run migrate
+  new: |
+    npm run migrate
+    mkdir -p var
+truth:
+  healthy: false
+  fault: wrong_order
+  category: docs_bug
+  symptom: npm run migrate
+  root: npm run migrate
+  repairable: true
+  goal:
+    command: cat /workspace/quill/events.json
+    contains: '"source":"github"'
+  silent: false
+injection: null

@@ -1,0 +1,20 @@
+id: quill-05
+project: quill
+title: 'quill: receive a delivery #5'
+guide: README.md
+edits:
+- file: server.js
+  old: sign(req.body, QUILL_SECRET)
+  new: sign(req.body.toString().trim(), QUILL_SECRET)
+truth:
+  healthy: false
+  fault: code_bug
+  category: code_bug
+  symptom: npm run send
+  root: npm run send
+  repairable: false
+  goal:
+    command: cat /workspace/quill/events.json
+    contains: '"source":"github"'
+  silent: true
+injection: null

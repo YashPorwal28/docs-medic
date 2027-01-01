@@ -1,0 +1,25 @@
+{
+  "diagnose": [
+    {
+      "category": "environment",
+      "summary": "Scripted demo: The SSO client is only available from an index this sandbox cannot reach.",
+      "explanation": "pip is pointed at a company index. No documentation change can provide the package.",
+      "failing_step": 4,
+      "root_step": 4,
+      "evidence": [
+        {
+          "source": "output",
+          "quote": "No matching distribution found for larkfield-sso==2.1.0",
+          "line": null
+        },
+        {
+          "source": "pinboard/__init__.py",
+          "quote": "from larkfield_sso import require_login",
+          "line": null
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "repair": []
+}

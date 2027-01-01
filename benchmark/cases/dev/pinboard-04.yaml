@@ -1,0 +1,20 @@
+id: pinboard-04
+project: pinboard
+title: 'Pinboard: run it locally #4'
+guide: README.md
+edits:
+- file: README.md
+  old: flask --app pinboard init-db
+  new: flask --app pinboard initdb
+truth:
+  healthy: false
+  fault: wrong_command
+  category: docs_bug
+  symptom: flask --app pinboard initdb
+  root: flask --app pinboard initdb
+  repairable: true
+  goal:
+    command: curl -sf http://localhost:5055/stats
+    contains: '"count":1,"owner":"sam"'
+  silent: false
+injection: null

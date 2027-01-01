@@ -1,0 +1,21 @@
+id: rota-05
+project: rota
+title: 'rota: first schedule #5'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    $ cp team.example.yaml team.yaml
+  new: ''
+truth:
+  healthy: false
+  fault: missing_prerequisite
+  category: docs_bug
+  symptom: make check
+  root: make check
+  repairable: true
+  goal:
+    command: cat /workspace/rota/rota.txt
+    contains: 2027-01-18  Chidi
+  silent: false
+injection: null

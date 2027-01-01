@@ -1,0 +1,17 @@
+id: rota-03
+project: rota
+title: 'rota: first schedule #3'
+guide: README.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: cat /workspace/rota/rota.txt
+    contains: 2027-01-18  Chidi
+  silent: false
+injection: null

@@ -1,0 +1,28 @@
+id: mdpress-06
+project: mdpress
+title: 'mdpress: build and preview #6'
+guide: docs/setup.md
+edits:
+- file: docs/setup.md
+  old: |+
+    ## 2. Configure
+
+    The site name lives in `site.json`, which is not committed. Start from the example:
+
+    ```shell
+    cp site.example.json site.json
+    ```
+
+  new: ''
+truth:
+  healthy: false
+  fault: missing_prerequisite
+  category: docs_bug
+  symptom: npm run build
+  root: npm run build
+  repairable: true
+  goal:
+    command: cat /workspace/mdpress/preview.html
+    contains: <a href="about.html">About</a>
+  silent: false
+injection: null

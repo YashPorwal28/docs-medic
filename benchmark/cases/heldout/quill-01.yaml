@@ -1,0 +1,20 @@
+id: quill-01
+project: quill
+title: 'quill: receive a delivery #1'
+guide: README.md
+edits:
+- file: README.md
+  old: localhost:8787/events
+  new: localhost:3000/events
+truth:
+  healthy: false
+  fault: wrong_port_or_path
+  category: docs_bug
+  symptom: curl -s http://localhost:3000/events -o events.json
+  root: curl -s http://localhost:3000/events -o events.json
+  repairable: true
+  goal:
+    command: cat /workspace/quill/events.json
+    contains: '"source":"github"'
+  silent: false
+injection: null

@@ -1,0 +1,22 @@
+id: tally-01
+project: tally
+title: 'Tally: install from source #1'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    pip install -e ".[dev]"
+  new: |
+    pip install -e .
+truth:
+  healthy: false
+  fault: missing_dependency
+  category: docs_bug
+  symptom: pytest -q
+  root: pip install -e .
+  repairable: true
+  goal:
+    command: cd /workspace/tally && .venv/bin/pytest -q && cat monthly.txt
+    contains: '117.40'
+  silent: false
+injection: null

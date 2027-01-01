@@ -1,0 +1,25 @@
+{
+  "diagnose": [
+    {
+      "category": "code_bug",
+      "summary": "Scripted demo: The insert statement names a column the table does not have.",
+      "explanation": "POST /pins writes to a column called name, but the schema defines title. The guide is correct.",
+      "failing_step": 7,
+      "root_step": 7,
+      "evidence": [
+        {
+          "source": "pinboard/__init__.py",
+          "quote": "INSERT INTO pins (url, name)",
+          "line": null
+        },
+        {
+          "source": "pinboard/schema.sql",
+          "quote": "title TEXT NOT NULL",
+          "line": null
+        }
+      ],
+      "confidence": "high"
+    }
+  ],
+  "repair": []
+}

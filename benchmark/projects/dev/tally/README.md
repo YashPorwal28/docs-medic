@@ -26,10 +26,10 @@ groceries       86.40
 transport       31.00
 ```
 
-Totals per month:
+Save the totals per month for your records:
 
 ```sh
-tally sum sample/march.csv --by month
+tally sum sample/march.csv --by month > monthly.txt
 ```
 
 ## CSV format

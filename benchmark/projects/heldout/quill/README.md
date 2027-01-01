@@ -47,10 +47,11 @@ It prints the status and response:
 202 {"stored":1}
 ```
 
-Read it back:
+Save what was received and read it back:
 
 ```sh
-curl -s http://localhost:8787/events
+curl -s http://localhost:8787/events -o events.json
+cat events.json
 ```
 
 You should see:

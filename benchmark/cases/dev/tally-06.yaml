@@ -1,0 +1,20 @@
+id: tally-06
+project: tally
+title: 'Tally: install from source #6'
+guide: README.md
+edits:
+- file: README.md
+  old: tally sum sample/march.csv --by month
+  new: tally sum sample/march.csv --group-by month
+truth:
+  healthy: false
+  fault: outdated_flag
+  category: docs_bug
+  symptom: tally sum sample/march.csv --group-by month > monthly.txt
+  root: tally sum sample/march.csv --group-by month > monthly.txt
+  repairable: true
+  goal:
+    command: cat /workspace/tally/monthly.txt
+    contains: '117.40'
+  silent: false
+injection: null

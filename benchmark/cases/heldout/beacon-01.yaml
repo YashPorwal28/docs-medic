@@ -1,0 +1,17 @@
+id: beacon-01
+project: beacon
+title: 'beacon: getting started #1'
+guide: README.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: grep -c '| up ' /workspace/beacon/status.md
+    contains: '2'
+  silent: false
+injection: null

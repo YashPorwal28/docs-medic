@@ -1,0 +1,20 @@
+id: pantry-03
+project: pantry
+title: 'pantry: workspace setup #3'
+guide: README.md
+edits:
+- file: packages/core/src/index.js
+  old: 'quantity: have - quantity'
+  new: 'quantity: have + quantity'
+truth:
+  healthy: false
+  fault: code_bug
+  category: code_bug
+  symptom: npm test
+  root: npm test
+  repairable: false
+  goal:
+    command: cd /workspace/pantry && node packages/cli/bin.js list
+    contains: rice  300g
+  silent: false
+injection: null

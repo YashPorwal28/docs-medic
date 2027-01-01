@@ -1,0 +1,22 @@
+id: rota-01
+project: rota
+title: 'rota: first schedule #1'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    $ make check
+  new: |
+    $ make verify
+truth:
+  healthy: false
+  fault: wrong_command
+  category: docs_bug
+  symptom: make verify
+  root: make verify
+  repairable: true
+  goal:
+    command: cat /workspace/rota/rota.txt
+    contains: 2027-01-18  Chidi
+  silent: false
+injection: null

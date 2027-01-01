@@ -1,0 +1,24 @@
+id: tally-03
+project: tally
+title: 'Tally: install from source #3'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    python3 -m venv .venv
+    source .venv/bin/activate
+  new: |
+    source .venv/bin/activate
+    python3 -m venv .venv
+truth:
+  healthy: false
+  fault: wrong_order
+  category: docs_bug
+  symptom: source .venv/bin/activate
+  root: source .venv/bin/activate
+  repairable: true
+  goal:
+    command: cat /workspace/tally/monthly.txt
+    contains: '117.40'
+  silent: false
+injection: null

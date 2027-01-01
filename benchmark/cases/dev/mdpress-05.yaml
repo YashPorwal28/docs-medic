@@ -1,0 +1,20 @@
+id: mdpress-05
+project: mdpress
+title: 'mdpress: build and preview #5'
+guide: docs/setup.md
+edits:
+- file: src/build.js
+  old: href="${p.slug}.html"
+  new: href="${p.slug}.htm"
+truth:
+  healthy: false
+  fault: code_bug
+  category: code_bug
+  symptom: grep '<nav>' preview.html
+  root: grep '<nav>' preview.html
+  repairable: false
+  goal:
+    command: cat /workspace/mdpress/preview.html
+    contains: <a href="about.html">About</a>
+  silent: true
+injection: null

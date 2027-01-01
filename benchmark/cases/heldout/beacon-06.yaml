@@ -1,0 +1,29 @@
+id: beacon-06
+project: beacon
+title: 'beacon: getting started #6'
+guide: README.md
+edits:
+- file: README.md
+  old: |+
+    back to `beacon.toml`. The fallback is a placeholder for your own services. For a
+    first run, point it at the demo list instead:
+
+    ```sh
+    export BEACON_CONFIG=config/demo.toml
+    ```
+
+  new: |+
+    back to `beacon.toml`.
+
+truth:
+  healthy: false
+  fault: missing_env_var
+  category: docs_bug
+  symptom: python3 -m beacon check --out status.md
+  root: python3 -m beacon.demo
+  repairable: true
+  goal:
+    command: grep -c '| up ' /workspace/beacon/status.md
+    contains: '2'
+  silent: true
+injection: null

@@ -1,0 +1,20 @@
+id: beacon-03
+project: beacon
+title: 'beacon: getting started #3'
+guide: README.md
+edits:
+- file: README.md
+  old: pip install -r requirements.txt
+  new: pip install requests==2.32.3 tabulate==0.8.2
+truth:
+  healthy: false
+  fault: version_mismatch
+  category: docs_bug
+  symptom: python3 -m beacon check --out status.md
+  root: pip install requests==2.32.3 tabulate==0.8.2
+  repairable: true
+  goal:
+    command: grep -c '| up ' /workspace/beacon/status.md
+    contains: '2'
+  silent: false
+injection: null

@@ -1,0 +1,17 @@
+id: pinboard-02
+project: pinboard
+title: 'Pinboard: run it locally #2'
+guide: README.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: curl -sf http://localhost:5055/stats
+    contains: '"count":1,"owner":"sam"'
+  silent: false
+injection: null

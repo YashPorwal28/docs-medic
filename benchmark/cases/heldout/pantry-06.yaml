@@ -1,0 +1,22 @@
+id: pantry-06
+project: pantry
+title: 'pantry: workspace setup #6'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    cd pantry
+  new: |
+    cd pantry-app
+truth:
+  healthy: false
+  fault: wrong_port_or_path
+  category: docs_bug
+  symptom: cd pantry-app
+  root: cd pantry-app
+  repairable: true
+  goal:
+    command: cd /workspace/pantry && node packages/cli/bin.js list
+    contains: rice  300g
+  silent: false
+injection: null

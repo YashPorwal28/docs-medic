@@ -1,0 +1,41 @@
+id: shortstop-02
+project: shortstop
+title: 'Shortstop: quick start #2'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    cd shortstop
+    npm install
+  new: |
+    cd shortstop
+    sudo apt-get install -y redis-server
+    redis-server --daemonize yes
+    npm install
+- file: server.js
+  old: |
+    import express from 'express';
+  new: |
+    import { connect } from 'node:net';
+    import express from 'express';
+- file: server.js
+  old: |
+    const app = express();
+  new: |
+    await new Promise((resolve, reject) => {
+      connect(6379, '127.0.0.1').once('connect', resolve).once('error', reject);
+    });
+
+    const app = express();
+truth:
+  healthy: false
+  fault: environment
+  category: environment
+  symptom: sudo apt-get install -y redis-server
+  root: sudo apt-get install -y redis-server
+  repairable: false
+  goal:
+    command: curl -s -o /dev/null -w '%{redirect_url}' http://localhost:4310/mdn
+    contains: developer.mozilla.org
+  silent: false
+injection: null

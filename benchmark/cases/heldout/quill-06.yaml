@@ -1,0 +1,17 @@
+id: quill-06
+project: quill
+title: 'quill: receive a delivery #6'
+guide: README.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: cat /workspace/quill/events.json
+    contains: '"source":"github"'
+  silent: false
+injection: null

@@ -1,0 +1,17 @@
+id: tally-04
+project: tally
+title: 'Tally: install from source #4'
+guide: README.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: cat /workspace/tally/monthly.txt
+    contains: '117.40'
+  silent: false
+injection: null

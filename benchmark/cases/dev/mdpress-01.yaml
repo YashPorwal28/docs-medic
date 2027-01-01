@@ -1,0 +1,17 @@
+id: mdpress-01
+project: mdpress
+title: 'mdpress: build and preview #1'
+guide: docs/setup.md
+edits: []
+truth:
+  healthy: true
+  fault: null
+  category: null
+  symptom: null
+  root: null
+  repairable: false
+  goal:
+    command: cat /workspace/mdpress/preview.html
+    contains: <a href="about.html">About</a>
+  silent: false
+injection: null

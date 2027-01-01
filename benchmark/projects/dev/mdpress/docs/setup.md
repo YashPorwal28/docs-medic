@@ -36,10 +36,11 @@ This serves `dist/` on port 4173 until you stop it.
 npm run serve
 ```
 
-In another terminal, check that the pages link to each other:
+In another terminal, save the front page and check that the pages link to each other:
 
 ```shell
-curl -sf http://localhost:4173/index.html | grep '<nav>'
+curl -sf http://localhost:4173/index.html -o preview.html
+grep '<nav>' preview.html
 ```
 
 You should see:

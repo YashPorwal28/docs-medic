@@ -1,0 +1,20 @@
+id: mdpress-03
+project: mdpress
+title: 'mdpress: build and preview #3'
+guide: docs/setup.md
+edits:
+- file: docs/setup.md
+  old: localhost:4173/index.html
+  new: localhost:4137/index.html
+truth:
+  healthy: false
+  fault: wrong_port_or_path
+  category: docs_bug
+  symptom: curl -sf http://localhost:4137/index.html -o preview.html
+  root: curl -sf http://localhost:4137/index.html -o preview.html
+  repairable: true
+  goal:
+    command: cat /workspace/mdpress/preview.html
+    contains: <a href="about.html">About</a>
+  silent: false
+injection: null

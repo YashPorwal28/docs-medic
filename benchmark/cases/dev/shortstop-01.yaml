@@ -1,0 +1,24 @@
+id: shortstop-01
+project: shortstop
+title: 'Shortstop: quick start #1'
+guide: README.md
+edits:
+- file: README.md
+  old: |
+    ADMIN_KEY=letmein
+  new: ''
+truth:
+  healthy: false
+  fault: missing_env_var
+  category: docs_bug
+  symptom: npm start
+  root: |-
+    cat > .env <<'EOF'
+    PORT=4310
+    EOF
+  repairable: true
+  goal:
+    command: curl -s -o /dev/null -w '%{redirect_url}' http://localhost:4310/mdn
+    contains: developer.mozilla.org
+  silent: false
+injection: null

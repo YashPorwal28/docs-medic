@@ -1,0 +1,27 @@
+id: pinboard-05
+project: pinboard
+title: 'Pinboard: run it locally #5'
+guide: README.md
+edits:
+- file: README.md
+  old: |+
+    Create `.env` with:
+
+    ```
+    PINBOARD_TOKEN=dev-token
+    PINBOARD_OWNER=sam
+    ```
+
+  new: ''
+truth:
+  healthy: false
+  fault: missing_env_var
+  category: docs_bug
+  symptom: flask --app pinboard init-db
+  root: flask --app pinboard init-db
+  repairable: true
+  goal:
+    command: curl -sf http://localhost:5055/stats
+    contains: '"count":1,"owner":"sam"'
+  silent: false
+injection: null
