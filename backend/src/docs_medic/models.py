@@ -4,7 +4,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Category = Literal["docs_bug", "environment", "code_bug", "agent_mistake", "unsure"]
-SkipReason = Literal["already_satisfied", "alternative", "optional", "other_platform", "placeholder"]
+SkipReason = Literal[
+    "already_satisfied", "alternative", "optional", "other_platform", "placeholder"
+]
 RunStatus = Literal[
     "queued",
     "running",
@@ -42,6 +44,7 @@ class Plan(BaseModel):
     prerequisites: list[str] = []
     network: Literal["none", "registry"] = "none"
     starts_in_project: bool = True
+    ignored: list[str] = []  # "README.md:41-44": unmarked blocks that were not read as commands
 
 
 class ExecResult(BaseModel):
@@ -95,7 +98,9 @@ class Verification(BaseModel):
     attempt: int
     diff: str
     rationale: str
-    verdict: Literal["verified", "still_failing", "goal_not_met", "hides_failure", "rejected_by_policy"]
+    verdict: Literal[
+        "verified", "still_failing", "goal_not_met", "hides_failure", "rejected_by_policy"
+    ]
     problems: list[str] = []
     warnings: list[str] = []  # for the human reviewer, e.g. a package the repo never mentioned
 
@@ -153,6 +158,10 @@ class NodeTrace(BaseModel):
 class RunDetail(RunSummary):
     guide: str | None = None
     guide_text: str | None = None
+    goal: GoalCheck | None = None
+    goal_output: str | None = (
+        None  # set when every step of the first run passed but the goal failed
+    )
     plan: Plan | None = None
     attempts: list[list[StepResult]] = []  # [0] is the first run, later entries are verify reruns
     diagnosis: Diagnosis | None = None
@@ -163,6 +172,15 @@ class RunDetail(RunSummary):
 
 class RunEvent(BaseModel):
     seq: int
-    type: Literal["status", "node", "plan", "step_started", "step_finished", "diagnosis", "verification", "done"]
+    type: Literal[
+        "status",
+        "node",
+        "plan",
+        "step_started",
+        "step_finished",
+        "diagnosis",
+        "verification",
+        "done",
+    ]
     at: datetime
     data: dict[str, object]
